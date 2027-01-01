@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>DDNet - HelloWorldeee</title>
+<style>
+  :root {
+    --bg: #F4F2EE;
+    --text: #16151B;
+    --text-secondary: #57535F;
+    --text-hint: #8E8A97;
+    --nav-bg: rgba(255, 255, 255, 0.82);
+    --border: rgba(22, 21, 27, 0.09);
+    --hover-bg: rgba(22, 21, 27, 0.06);
+  }
+  /* 深色：跟随系统（未手动指定时） */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16151B;
+      --text: #F4F2EE;
+      --text-secondary: #B7B3BF;
+      --text-hint: #8E8A97;
+      --nav-bg: rgba(22, 21, 27, 0.72);
+      --border: rgba(244, 242, 238, 0.1);
+      --hover-bg: rgba(244, 242, 238, 0.08);
+    }
+  }
+  /* 深色：手动强制 */
+  :root[data-theme="dark"] {
+    --bg: #16151B;
+    --text: #F4F2EE;
+    --text-secondary: #B7B3BF;
+    --text-hint: #8E8A97;
+    --nav-bg: rgba(22, 21, 27, 0.72);
+    --border: rgba(244, 242, 238, 0.1);
+    --hover-bg: rgba(244, 242, 238, 0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    transition: background-color .35s ease, color .35s ease;
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  }
+  @keyframes pageIn { from { opacity: 0; } to { opacity: 1; } }
+  body { animation: pageIn .25s ease; }
+  body.leaving { opacity: 0; animation: none; transition: opacity .18s ease; }
+
+  /* ===== 导航栏（移动端：顶部横排） ===== */
+  .nav {
+    position: fixed;
+    z-index: 40;
+    top: 0; left: 0; right: 0;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 0 18px;
+    background: var(--nav-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    transition: background-color .35s ease, border-color .35s ease;
+  }
+  .brand {
+    font-weight: 800;
+    font-size: 16px;
+    text-decoration: none;
+    color: var(--text);
+    white-space: nowrap;
+    transition: color .35s ease;
+  }
+  .nav-list {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-list::-webkit-scrollbar { display: none; }
+  .nav-list a {
+    display: block;
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color .35s ease, background-color .35s ease;
+  }
+  .nav-list a:hover { color: var(--text); background: var(--hover-bg); }
+  .nav-list a.active { color: var(--text); background: var(--hover-bg); }
+  .theme-toggle, .lang-toggle {
+    flex: none;
+    height: 38px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--hover-bg);
+    color: var(--text);
+    cursor: pointer;
+    line-height: 1;
+    transition: color .35s ease, background-color .35s ease, border-color .35s ease;
+  }
+  .theme-toggle { width: 38px; font-size: 17px; }
+  .lang-toggle {
+    margin-left: auto;
+    padding: 0 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .theme-toggle:hover, .lang-toggle:hover { background: var(--hover-bg); }
+
+  /* ===== 板块卡片 ===== */
+  .section {
+    min-height: 100vh;
+    scroll-margin-top: 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 24px 40px;
+    transition: opacity .2s ease;
+  }
+  .section-head { margin-bottom: 24px; }
+  .section-title {
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .section-sub {
+    margin-top: 6px;
+    color: var(--text-hint);
+    font-size: 14px;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    max-width: 760px;
+  }
+  .link-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--nav-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: var(--text);
+    text-decoration: none;
+    transition: color .35s ease, background-color .35s ease, border-color .35s ease, transform .2s ease;
+  }
+  .link-card:hover {
+    background: var(--hover-bg);
+    transform: translateY(-3px);
+  }
+  .link-card .card-icon {
+    flex: none;
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 12px;
+    background: var(--hover-bg);
+    font-size: 18px;
+  }
+  .link-card .card-body { flex: 1; min-width: 0; }
+  .link-card .card-title { font-weight: 700; font-size: 15px; }
+  .link-card .card-desc {
+    margin-top: 2px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .link-card .card-arrow {
+    flex: none;
+    color: var(--text-hint);
+    transition: transform .2s ease, color .35s ease;
+  }
+  .link-card:hover .card-arrow { transform: translateX(3px); color: var(--text); }
+
+  /* ===== 弹窗 ===== */
+  .modal-overlay[hidden] { display: none; }
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 60;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+  .modal {
+    width: 100%; max-width: 420px;
+    background: var(--nav-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+    transform: translateY(12px) scale(.98);
+    transition: transform .2s ease;
+  }
+  .modal-overlay.open .modal { transform: none; }
+  .modal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .modal-title { font-size: 17px; font-weight: 800; }
+  .modal-back, .modal-close {
+    flex: none; width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border); border-radius: 9px;
+    background: var(--hover-bg); color: var(--text);
+    cursor: pointer; font-size: 15px; line-height: 1;
+    transition: color .35s ease, background-color .35s ease, border-color .35s ease;
+  }
+  .modal-close { margin-left: auto; }
+  .modal-back:hover, .modal-close:hover { background: var(--hover-bg); }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    padding: 18px 12px;
+    border: 1px solid var(--border); border-radius: 14px;
+    background: var(--hover-bg); color: var(--text);
+    cursor: pointer; font-size: 14.5px; font-weight: 700; text-align: center;
+    transition: color .35s ease, background-color .35s ease, border-color .35s ease, transform .2s ease;
+  }
+  .modal-card:hover { background: var(--nav-bg); transform: translateY(-2px); }
+  .modal-card.disabled { opacity: .45; cursor: not-allowed; }
+  .modal-card.disabled:hover { background: var(--hover-bg); transform: none; }
+
+  /* ===== 增强动画：入场淡入、悬停、点击回弹、拖动复位 ===== */
+  @keyframes navSlideIn { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUpIn { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes sectionIn { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pressBounce { 0% { transform: scale(1); } 40% { transform: scale(.95); } 100% { transform: scale(1); } }
+
+  .nav { animation: navSlideIn .5s cubic-bezier(.34,1.3,.64,1) both; }
+  .brand { animation: fadeUpIn .5s ease both; }
+  .nav-list a { animation: fadeUpIn .45s ease both; }
+  .nav-list a:nth-child(2) { animation-delay: .06s; }
+  .nav-list a:nth-child(3) { animation-delay: .12s; }
+  .theme-toggle, .lang-toggle { animation: fadeUpIn .5s ease both; }
+  .section { animation: sectionIn .55s cubic-bezier(.34,1.2,.64,1) both; }
+  .link-card, .modal-card {
+    animation: cardIn .5s cubic-bezier(.34,1.3,.64,1) both;
+  }
+  .card-grid .link-card:nth-child(2) { animation-delay: .1s; }
+  .modal-card:nth-child(2) { animation-delay: .05s; }
+  .modal-card:nth-child(3) { animation-delay: .1s; }
+  .modal-card:nth-child(4) { animation-delay: .15s; }
+
+  .link-card, .modal-card {
+    will-change: transform;
+    transition: transform .25s cubic-bezier(.34,1.4,.64,1), background-color .35s ease, color .35s ease, border-color .35s ease, box-shadow .25s ease;
+  }
+  .link-card:hover, .modal-card:hover {
+    box-shadow: 0 10px 26px rgba(0,0,0,.12);
+  }
+  .link-card:active, .modal-card:active {
+    animation: pressBounce .28s ease;
+  }
+  .nav-list a:active, .theme-toggle:active, .lang-toggle:active,
+  .modal-back:active, .modal-close:active {
+    animation: pressBounce .25s ease;
+  }
+
+  /* 拖动后复位（JS 加 .dragging 类） */
+  .link-card.dragging, .modal-card.dragging {
+    transition: transform .08s ease-out, box-shadow .25s ease;
+    cursor: grabbing;
+    box-shadow: 0 16px 34px rgba(0,0,0,.18);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body { animation: none; }
+    body, .nav, .brand, .nav-list a, .theme-toggle, .lang-toggle, .section, .link-card, .modal-card { transition: none; }
+    .nav, .brand, .nav-list a, .theme-toggle, .lang-toggle, .section, .link-card, .modal-card { animation: none !important; }
+  }
+
+  /* ===== 桌面端：左侧竖排导航 ===== */
+  @media (min-width: 900px) {
+    .nav {
+      top: 0; left: 0; bottom: 0; right: auto;
+      width: 240px;
+      height: 100vh;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 28px;
+      padding: 26px 18px;
+      border-bottom: none;
+      border-right: 1px solid var(--border);
+    }
+    .brand { font-size: 17px; }
+    .nav-list {
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+      gap: 4px;
+      overflow: visible;
+    }
+    .nav-list a {
+      display: block;
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 14.5px;
+    }
+    .section { margin-left: 240px; padding: 24px; }
+    .theme-toggle, .lang-toggle { margin-left: 0; margin-top: auto; }
+    .lang-toggle { margin-top: 12px; }
+  }
+</style>
+</head>
+<body>
+
+  <nav class="nav">
+    <a class="brand" href="index.html">HelloWorldeee</a>
+    <ul class="nav-list">
+      <li><a href="ddnet.html" class="active">DDNet</a></li>
+      <li><a href="index.html#mindustry">Mindustry</a></li>
+      <li><a href="index.html#osu">osu!</a></li>
+    </ul>
+    <button class="lang-toggle" id="langToggle" aria-label="Switch language"></button>
+    <button class="theme-toggle" id="themeToggle" aria-label="切换主题" title="主题：跟随系统 / 浅色 / 深色"></button>
+  </nav>
+
+  <section id="ddnet" class="section">
+    <div class="section-head">
+      <h2 class="section-title">DDNet</h2>
+      <p class="section-sub" data-i18n="ddnetSub">DDNet 相关资源</p>
+    </div>
+    <div class="card-grid">
+      <a class="link-card" href="https://ddnet.org" target="_blank" rel="noopener noreferrer">
+        <span class="card-icon">🌐</span>
+        <span class="card-body">
+          <span class="card-title" data-i18n="website">访问官网</span>
+          <span class="card-desc">ddnet.org</span>
+        </span>
+        <span class="card-arrow">→</span>
+      </a>
+      <button class="link-card" id="bestClientCard" type="button">
+        <span class="card-icon">📦</span>
+        <span class="card-body">
+          <span class="card-title">BestClient</span>
+          <span class="card-desc" data-i18n="bestClientDesc">客户端下载</span>
+        </span>
+        <span class="card-arrow">→</span>
+      </button>
+      <button class="link-card" id="helloCard" type="button">
+        <span class="card-icon">🎮</span>
+        <span class="card-body">
+          <span class="card-title">HelloWorldeee</span>
+        </span>
+        <span class="card-arrow" id="helloCardArrow">→</span>
+      </button>
+    </div>
+  </section>
+
+  <script type="application/json" id="touchConfigData">
+{
+	"direct-touch-ingame": "action",
+	"direct-touch-spectate": "aim",
+	"background-color-inactive": "00000040",
+	"background-color-active": "33333340",
+	"touch-buttons": [
+		{
+			"x": 0,
+			"y": 750000,
+			"w": 200000,
+			"h": 250000,
+			"shape": "rect",
+			"visibilities": [
+				"ingame",
+				"-demo-player"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "Move left",
+				"label-type": "localized",
+				"command": "+left"
+			}
+		},
+		{
+			"x": 200000,
+			"y": 750000,
+			"w": 200000,
+			"h": 250000,
+			"shape": "rect",
+			"visibilities": [
+				"ingame",
+				"-demo-player"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "Move right",
+				"label-type": "localized",
+				"command": "+right"
+			}
+		},
+		{
+			"x": 116667,
+			"y": 16667,
+			"w": 83333,
+			"h": 83333,
+			"shape": "rect",
+			"visibilities": [
+				"ingame"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "Prev. weapon",
+				"label-type": "localized",
+				"command": "+prevweapon"
+			}
+		},
+		{
+			"x": 200000,
+			"y": 16667,
+			"w": 83333,
+			"h": 83333,
+			"shape": "rect",
+			"visibilities": [
+				"ingame"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "Next weapon",
+				"label-type": "localized",
+				"command": "+nextweapon"
+			}
+		},
+		{
+			"x": 16667,
+			"y": 16667,
+			"w": 83333,
+			"h": 83333,
+			"shape": "rect",
+			"visibilities": [
+			],
+			"behavior": {
+				"type": "predefined",
+				"id": "extra-menu",
+				"number": 1
+			}
+		},
+		{
+			"x": 300000,
+			"y": 16667,
+			"w": 83333,
+			"h": 83333,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"zoom-allowed"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "Zoom out",
+				"label-type": "localized",
+				"command": "zoom-"
+			}
+		},
+		{
+			"x": 383333,
+			"y": 16667,
+			"w": 83333,
+			"h": 83333,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"zoom-allowed"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "Default zoom",
+				"label-type": "localized",
+				"command": "zoom"
+			}
+		},
+		{
+			"x": 466666,
+			"y": 16667,
+			"w": 83333,
+			"h": 83333,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"zoom-allowed"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "Zoom in",
+				"label-type": "localized",
+				"command": "zoom+"
+			}
+		},
+		{
+			"x": 550000,
+			"y": 16667,
+			"w": 83333,
+			"h": 83333,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"zoom-allowed"
+			],
+			"behavior": {
+				"type": "bind-toggle",
+				"commands": [
+					{
+						"label": "HF",
+						"label-type": "localized",
+						"command": "cl_dummy_hammer 0"
+					},
+					{
+						"label": "HF",
+						"label-type": "localized",
+						"command": "cl_dummy_hammer 1"
+					}
+				]
+			}
+		},
+		{
+			"x": 633333,
+			"y": 16667,
+			"w": 83333,
+			"h": 83333,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"zoom-allowed"
+			],
+			"behavior": {
+				"type": "bind-toggle",
+				"commands": [
+					{
+						"label": "分身同步",
+						"label-type": "localized",
+						"command": "cl_dummy_copy_moves 1"
+					},
+					{
+						"label": "分身同步",
+						"label-type": "localized",
+						"command": "cl_dummy_copy_moves 0"
+					}
+				]
+			}
+		},
+		{
+			"x": 16667,
+			"y": 133333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "Scoreboard",
+				"label-type": "localized",
+				"command": "+scoreboard"
+			}
+		},
+		{
+			"x": 116667,
+			"y": 133333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"ingame",
+				"extra-menu"
+			],
+			"behavior": {
+				"type": "predefined",
+				"id": "emoticon"
+			}
+		},
+		{
+			"x": 116667,
+			"y": 133333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"-ingame",
+				"extra-menu"
+			],
+			"behavior": {
+				"type": "predefined",
+				"id": "spectate"
+			}
+		},
+		{
+			"x": 216667,
+			"y": 133333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"-demo-player"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "Chat",
+				"label-type": "localized",
+				"command": "chat all"
+			}
+		},
+		{
+			"x": 316667,
+			"y": 133333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"-demo-player"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "Team chat",
+				"label-type": "localized",
+				"command": "chat team"
+			}
+		},
+		{
+			"x": 416667,
+			"y": 133333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"zoom-allowed"
+			],
+			"behavior": {
+				"type": "bind-toggle",
+				"commands": [
+					{
+						"label": "实体层",
+						"label-type": "localized",
+						"command": "cl_overlay_entities 100"
+					},
+					{
+						"label": "实体层",
+						"label-type": "localized",
+						"command": "cl_overlay_entities 0"
+					}
+				]
+			}
+		},
+		{
+			"x": 516667,
+			"y": 133333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"vote-active",
+				"-demo-player"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "Vote yes",
+				"label-type": "localized",
+				"command": "vote yes"
+			}
+		},
+		{
+			"x": 616667,
+			"y": 133333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"vote-active",
+				"-demo-player"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "Vote no",
+				"label-type": "localized",
+				"command": "vote no"
+			}
+		},
+		{
+			"x": 16667,
+			"y": 233333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"-demo-player"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "分数",
+				"label-type": "localized",
+				"command": "say /points"
+			}
+		},
+		{
+			"x": 116667,
+			"y": 233333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"-demo-player"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "kill",
+				"label-type": "localized",
+				"command": "kill"
+			}
+		},
+		{
+			"x": 216667,
+			"y": 233333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"-demo-player"
+			],
+			"behavior": {
+				"type": "bind-toggle",
+				"commands": [
+					{
+						"label": "队伍1",
+						"label-type": "localized",
+						"command": "say /team 1"
+					},
+					{
+						"label": "队伍0",
+						"label-type": "localized",
+						"command": "say /team 0"
+					}
+				]
+			}
+		},
+		{
+			"x": 316667,
+			"y": 233333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"-demo-player"
+			],
+			"behavior": {
+				"type": "bind-toggle",
+				"commands": [
+					{
+						"label": "锁定队伍",
+						"label-type": "localized",
+						"command": "say /lock 1"
+					},
+					{
+						"label": "解锁队伍",
+						"label-type": "localized",
+						"command": "say /lock 0"
+					}
+				]
+			}
+		},
+		{
+			"x": 416667,
+			"y": 233333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"-demo-player"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "暂停",
+				"label-type": "localized",
+				"command": "say /pause"
+			}
+		},
+		{
+			"x": 16667,
+			"y": 333333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"-demo-player"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "awa",
+				"label-type": "localized",
+				"command": "say awa"
+			}
+		},
+		{
+			"x": 116667,
+			"y": 333333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"-demo-player"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "QAQ",
+				"label-type": "localized",
+				"command": "say QAQ"
+			}
+		},
+		{
+			"x": 216667,
+			"y": 333333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"-demo-player"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "Orz",
+				"label-type": "localized",
+				"command": "say Orz"
+			}
+		},
+		{
+			"x": 316667,
+			"y": 333333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"extra-menu",
+				"-demo-player"
+			],
+			"behavior": {
+				"type": "bind-toggle",
+				"commands": [
+					{
+						"label": "开始录像",
+						"label-type": "plain",
+						"command": "record"
+					},
+					{
+						"label": "停止录像",
+						"label-type": "plain",
+						"command": "stoprecord"
+					}
+				]
+			}
+		},
+		{
+			"x": 766667,
+			"y": 16667,
+			"w": 100000,
+			"h": 100000,
+			"shape": "rect",
+			"visibilities": [
+				"dummy-connected"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "Toggle dummy",
+				"label-type": "localized",
+				"command": "toggle cl_dummy 0 1"
+			}
+		},
+		{
+			"x": 883333,
+			"y": 16667,
+			"w": 100000,
+			"h": 100000,
+			"shape": "rect",
+			"visibilities": [
+				"ingame"
+			],
+			"behavior": {
+				"type": "predefined",
+				"id": "swap-action"
+			}
+		},
+		{
+			"x": 775000,
+			"y": 580000,
+			"w": 200000,
+			"h": 400000,
+			"shape": "circle",
+			"visibilities": [
+				"ingame",
+				"-demo-player"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "",
+				"label-type": "localized",
+				"command": "+jump"
+			}
+		},
+		{
+			"x": 775000,
+			"y": 200000,
+			"w": 200000,
+			"h": 300000,
+			"shape": "circle",
+			"visibilities": [
+				"-demo-player"
+			],
+			"behavior": {
+				"type": "predefined",
+				"id": "joystick-fire"
+			}
+		}
+	]
+}
+  </script>
+
+  <div class="modal-overlay" id="modalOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-panel" data-panel="menu">
+        <div class="modal-head">
+          <h3 class="modal-title">BestClient</h3>
+          <button class="modal-close" data-close aria-label="关闭">×</button>
+        </div>
+        <div class="modal-grid">
+          <button class="modal-card" data-open="systems" type="button">Version</button>
+          <button class="modal-card disabled" data-open="light" type="button">Light</button>
+        </div>
+      </div>
+
+      <div class="modal-panel" data-panel="systems" hidden>
+        <div class="modal-head">
+          <button class="modal-back" data-back="menu" aria-label="返回">←</button>
+          <h3 class="modal-title">Version</h3>
+          <button class="modal-close" data-close aria-label="关闭">×</button>
+        </div>
+        <div class="modal-grid">
+          <button class="modal-card" data-sys="windows" type="button">Windows</button>
+          <button class="modal-card" data-sys="linux" type="button">Linux</button>
+          <button class="modal-card" data-sys="macos" type="button">MacOS</button>
+          <button class="modal-card" data-sys="android" type="button">Android</button>
+        </div>
+      </div>
+
+      <div class="modal-panel" data-panel="links" hidden>
+        <div class="modal-head">
+          <button class="modal-back" data-back="systems" aria-label="返回">←</button>
+          <h3 class="modal-title" id="linksTitle">Windows</h3>
+          <button class="modal-close" data-close aria-label="关闭">×</button>
+        </div>
+        <div class="modal-grid">
+          <button class="modal-card" data-link="original" type="button"><span data-i18n="original">原链接</span></button>
+          <button class="modal-card" data-link="mirror" type="button"><span data-i18n="mirror">镜像</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggle');
+  var order = ['auto', 'light', 'dark'];
+  var icon = { auto: '🌗', light: '☀️', dark: '🌙' };
+  var saved = localStorage.getItem('theme');
+  var mode = order.indexOf(saved) !== -1 ? saved : 'auto';
+
+  function apply(m) {
+    if (m === 'auto') { root.removeAttribute('data-theme'); }
+    else { root.setAttribute('data-theme', m); }
+    btn.textContent = icon[m];
+    localStorage.setItem('theme', m);
+  }
+  apply(mode);
+
+  btn.addEventListener('click', function () {
+    var cur = root.getAttribute('data-theme') || 'auto';
+    var next = order[(order.indexOf(cur) + 1) % order.length];
+    apply(next);
+  });
+})();
+
+(function () {
+  var I18N = {
+    zh: {
+      ddnetSub: 'DDNet 相关资源',
+      website: '访问官网',
+      bestClientDesc: '客户端下载',
+      original: '原链接',
+      mirror: '镜像'
+    },
+    en: {
+      ddnetSub: 'DDNet resources',
+      website: 'Visit Website',
+      bestClientDesc: 'Client downloads',
+      original: 'Original',
+      mirror: 'Mirror'
+    }
+  };
+
+  var langBtn = document.getElementById('langToggle');
+  var section = document.querySelector('.section');
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var savedLang = localStorage.getItem('lang');
+  var sys = (navigator.language || navigator.userLanguage || 'zh').toLowerCase();
+  var lang = savedLang || (sys.indexOf('zh') === 0 ? 'zh' : 'en');
+  if (lang !== 'zh' && lang !== 'en') { lang = 'zh'; }
+
+  function render() {
+    var dict = I18N[lang];
+    document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      if (dict[key] !== undefined) { el.textContent = dict[key]; }
+    });
+    langBtn.textContent = lang === 'zh' ? 'EN' : '中';
+  }
+
+  function animateSwitch() {
+    if (reduceMotion) { render(); return; }
+    section.style.opacity = '0';
+    setTimeout(function () {
+      render();
+      section.style.opacity = '1';
+    }, 200);
+  }
+
+  langBtn.addEventListener('click', function () {
+    lang = lang === 'zh' ? 'en' : 'zh';
+    localStorage.setItem('lang', lang);
+    animateSwitch();
+  });
+
+  render();
+})();
+
+(function () {
+  var overlay = document.getElementById('modalOverlay');
+  var panels = overlay.querySelectorAll('.modal-panel');
+  var linksTitle = document.getElementById('linksTitle');
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var BASE = 'https://github.com/BestProjectTeam/BestClient/releases/latest/download/';
+  var MIRROR_PREFIX = 'https://gh.tinylake.top/';
+  var SUFFIX = {
+    windows: 'BestClient-windows.zip',
+    linux: 'BestClient-linux.tar.xz',
+    macos: 'BestClient-macos.dmg',
+    android: 'BestClient-android.apk'
+  };
+  var SYS_LABEL = { windows: 'Windows', linux: 'Linux', macos: 'MacOS', android: 'Android' };
+  var currentSys = null;
+
+  function showPanel(name) {
+    panels.forEach(function (p) { p.hidden = p.dataset.panel !== name; });
+  }
+  function openModal() {
+    overlay.hidden = false;
+    if (reduceMotion) { overlay.classList.add('open'); }
+    else { requestAnimationFrame(function () { overlay.classList.add('open'); }); }
+    showPanel('menu');
+  }
+  function closeModal() {
+    overlay.classList.remove('open');
+    var done = function () { overlay.hidden = true; };
+    if (reduceMotion) { done(); } else { setTimeout(done, 200); }
+  }
+
+  document.getElementById('bestClientCard').addEventListener('click', openModal);
+
+  overlay.querySelectorAll('[data-close]').forEach(function (b) {
+    b.addEventListener('click', closeModal);
+  });
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeModal(); });
+
+  overlay.querySelectorAll('[data-back]').forEach(function (b) {
+    b.addEventListener('click', function () { showPanel(b.dataset.back); });
+  });
+
+  overlay.querySelectorAll('[data-open]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.classList.contains('disabled')) return;
+      if (b.dataset.open === 'systems') { showPanel('systems'); }
+    });
+  });
+
+  overlay.querySelectorAll('[data-sys]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      currentSys = b.dataset.sys;
+      linksTitle.textContent = SYS_LABEL[currentSys];
+      showPanel('links');
+    });
+  });
+
+  overlay.querySelectorAll('[data-link]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!currentSys) return;
+      var original = BASE + SUFFIX[currentSys];
+      var url = b.dataset.link === 'mirror' ? MIRROR_PREFIX + original : original;
+      window.open(url, '_blank', 'noopener');
+    });
+  });
+})();
+
+(function () {
+  var card = document.getElementById('helloCard');
+  var arrow = document.getElementById('helloCardArrow');
+  var dataEl = document.getElementById('touchConfigData');
+  if (!card || !dataEl) return;
+
+  var configText = dataEl.textContent.trim();
+  var defaultArrow = '→';
+  var restoreTimer = null;
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function flash(icon, restore) {
+    arrow.textContent = icon;
+    if (restoreTimer) clearTimeout(restoreTimer);
+    restoreTimer = setTimeout(function () {
+      arrow.textContent = defaultArrow;
+    }, 1500);
+  }
+
+  card.addEventListener('click', function () {
+    var done = function () { flash('✓'); };
+    var fail = function () {
+      if (!fallbackCopy(configText)) { flash('!'); }
+      else { done(); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(configText).then(done).catch(fail);
+    } else {
+      fail();
+    }
+  });
+})();
+
+(function () {
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) return;
+
+  // 卡片/按钮：小幅度缓慢拖动后复位（惯性回弹）
+  var targets = document.querySelectorAll('.link-card, .modal-card, .nav-list a, .theme-toggle, .lang-toggle, .modal-back, .modal-close');
+  targets.forEach(function (el) {
+    var startX = 0, startY = 0, dx = 0, dy = 0, dragging = false;
+    el.addEventListener('pointerdown', function (e) {
+      // 禁用按钮不触发拖动
+      if (el.classList.contains('disabled')) return;
+      dragging = true;
+      startX = e.clientX; startY = e.clientY;
+      dx = 0; dy = 0;
+      el.classList.add('dragging');
+      el.setPointerCapture && el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      dx = e.clientX - startX;
+      dy = e.clientY - startY;
+      dx = Math.max(-12, Math.min(12, dx));
+      dy = Math.max(-12, Math.min(12, dy));
+      el.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+    });
+    function release() {
+      if (!dragging) return;
+      dragging = false;
+      el.classList.remove('dragging');
+      el.style.transition = 'transform .45s cubic-bezier(.34,1.56,.64,1)';
+      el.style.transform = 'translate(0,0)';
+      setTimeout(function () {
+        el.style.transition = '';
+        el.style.transform = '';
+      }, 460);
+    }
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('pointerleave', release);
+  });
+
+  document.querySelectorAll('a[href]').forEach(function (a) {
+    if (a.target === '_blank') return;
+    var href = a.getAttribute('href');
+    if (!href || href.charAt(0) === '#' || /^https?:/.test(href) || href.indexOf('mailto:') === 0) return;
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      document.body.classList.add('leaving');
+      setTimeout(function () { location.href = href; }, 180);
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
